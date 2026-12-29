@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Kasir · Mini Market POS{% endblock %}
+{% block header_title %}Terminal Kasir{% endblock %}
+{% block content %}
+<div class="cashier-screen">
+    <div class="cashier-workspace">
+        <section class="card cashier-catalog">
+            <div class="card-body">
+                <div class="cashier-shopping-tools">
+                    <div class="cashier-search">
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-search"></i></span>
+                            <input id="kasir-product-search" type="search" class="form-control" placeholder="Cari nama barang..." autocomplete="off" aria-label="Cari produk">
+                        </div>
+                    </div>
+                    {% if products %}
+                    <nav class="catalog-category-nav" aria-label="Kategori produk">
+                        {% for group in product_groups %}
+                        <a class="catalog-category-chip" href="#catalog-group-{{ loop.index }}" data-category-link>
+                            {% if group.name == 'Makanan' %}<i class="bi bi-egg-fried"></i>
+                            {% elif group.name == 'Minuman' %}<i class="bi bi-cup-straw"></i>
+                            {% elif group.name == 'Sembako' %}<i class="bi bi-basket2"></i>
+                            {% else %}<i class="bi bi-house"></i>{% endif %}
+                            <span>{{ group.name }}</span>
+                        </a>
+                        {% endfor %}
+                    </nav>
+                    {% endif %}
+                </div>
+                <div class="catalog-result-line"><span id="kasir-product-count">{{ products|length }} produk tersedia</span></div>
+                {% if products %}
+                <div class="cashier-product-groups">
+                    {% for group in product_groups %}
+                    <section class="catalog-group" id="catalog-group-{{ loop.index }}" data-catalog-group>
+                        <header class="catalog-group-header">
+                            <span class="catalog-group-heading">
+                                <span class="catalog-group-icon">
+                                    {% if group.name == 'Makanan' %}<i class="bi bi-egg-fried"></i>
+                                    {% elif group.name == 'Minuman' %}<i class="bi bi-cup-straw"></i>
+                                    {% elif group.name == 'Sembako' %}<i class="bi bi-basket2"></i>
+                                    {% else %}<i class="bi bi-house"></i>{% endif %}
+                                </span>
+                                <span><strong>{{ group.name }}</strong><small>{{ group.products|length }} produk</small></span>
+                            </span>
+                        </header>
+                        <div class="cashier-products-grid">
+                            {% for p in group.products %}
+                            <article class="cashier-product-card" data-product-card data-search="{{ p.nama_barang }} {{ p.kategori }}" style="order: {{ product_positions[p.id] }};">
+                                <div class="product-card-top">
+                                    <span class="product-card-icon">
+                                        {% if p.kategori == 'Minuman' %}<i class="bi bi-cup-straw"></i>
+                                        {% elif p.kategori == 'Snack' %}<i class="bi bi-cookie"></i>
+                                        {% elif p.kategori == 'Roti & Dairy' %}<i class="bi bi-egg-fried"></i>
+                                        {% elif p.kategori == 'Makanan Instan' %}<i class="bi bi-cup-hot"></i>
+                                        {% else %}<i class="bi bi-box-seam"></i>{% endif %}
+                                    </span>
+                                    {% if p.stok <= 0 %}
+                                    <span class="product-stock-pill out">Habis</span>
+                                    {% elif p.stok <= 5 %}
+                                    <span class="product-stock-pill low">Sisa {{ p.stok }}</span>
+                                    {% else %}
+                                    <span class="product-stock-pill">{{ p.stok }} stok</span>
+                                    {% endif %}
+                                </div>
+                                <div class="product-card-category">{{ p.kategori }}</div>
+                                <h3>{{ p.nama_barang }}</h3>
+                                <div class="product-card-bottom">
+                                    <strong>Rp {{ "{:,.0f}".format(p.harga_jual).replace(',', '.') }}</strong>
+                                    <form action="{{ url_for('add_to_cart') }}" method="POST">
+                                        <input type="hidden" name="product_id" value="{{ p.id }}">
+                                        <input type="hidden" name="qty" value="1">
+                                        <button type="submit" class="btn btn-sm btn-primary" {% if p.stok < 1 %}disabled{% endif %} aria-label="Tambah {{ p.nama_barang }}">
+                                            <i class="bi bi-plus-lg"></i> Tambah
+                                        </button>
+                                    </form>
+                                </div>
+                            </article>
+                            {% endfor %}
+                        </div>
+                    </section>
+                    {% endfor %}
+                </div>
+                <div id="kasir-no-results" class="empty-state d-none"><i class="bi bi-search"></i><span>Barang tidak ditemukan.</span></div>
+                {% else %}
+                <div class="empty-state"><i class="bi bi-box"></i><span>Belum ada produk di katalog.</span></div>
+                {% endif %}
+            </div>
+        </section>
+
+        <aside class="card cart-card cashier-cart">
+            <div class="card-header">
+                <div><h2>Keranjang</h2><p>{{ cart_count }} barang · {{ cart|length }} jenis</p></div>
+                <span class="section-icon"><i class="bi bi-basket2"></i></span>
+            </div>
+            <div class="card-body">
+                {% if cart %}
+                {% set cart_page = false %}
+                {% include '_cart_items.html' %}
+                {% set return_to = '' %}
+                {% include '_checkout_form.html' %}
+                {% else %}
+                <div class="empty-state cart-empty">
+                    <i class="bi bi-basket"></i>
+                    <span>Keranjang masih kosong</span>
+                    <small>Tambahkan produk dari katalog.</small>
+                </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+
+<a class="mobile-cart-bar" href="{{ url_for('keranjang') }}">
+    <span class="mobile-cart-icon"><i class="bi bi-basket2"></i><small>{{ cart_count }}</small></span>
+    <span class="mobile-cart-copy"><strong>Keranjang</strong><small>{{ cart_count }} barang</small></span>
+    <strong class="mobile-cart-total">Rp {{ "{:,.0f}".format(cart_total).replace(',', '.') }}</strong>
+    <i class="bi bi-chevron-right mobile-cart-chevron" aria-hidden="true"></i>
+</a>
+{% endblock %}

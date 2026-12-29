@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Struk · Mini Market POS</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { display: grid; min-height: 100vh; place-items: center; margin: 0; padding: 1.5rem; color: #25342f; background: #f2f5f2; font-family: "Courier New", monospace; }
+        .receipt { width: min(100%, 360px); padding: 1.5rem; border: 1px solid #e6ece7; border-radius: 12px; background: #fff; box-shadow: 0 12px 35px rgba(22,78,69,.1); }
+        .center { text-align: center; }
+        .store-name { color: #164e45; font-size: 1.1rem; font-weight: 700; }
+        .muted { color: #77869a; font-size: .75rem; }
+        .divider { margin: .8rem 0; border-top: 1px dashed #b7c5bc; }
+        table { width: 100%; border-collapse: collapse; font-size: .78rem; }
+        th, td { padding: .3rem 0; text-align: left; vertical-align: top; }
+        .right { text-align: right; }
+        .row { display: flex; justify-content: space-between; gap: .75rem; margin: .35rem 0; font-size: .82rem; }
+        .total { color: #164e45; font-size: .95rem; font-weight: 700; }
+        .actions { display: flex; gap: .6rem; margin-top: 1.2rem; }
+        .actions button, .actions a { flex: 1; padding: .65rem; border: 0; border-radius: 7px; color: #fff; background: #1f7a5d; font: inherit; font-size: .75rem; font-weight: 700; text-align: center; text-decoration: none; cursor: pointer; }
+        .actions a { background: #164e45; }
+        @media print {
+            @page { margin: 4mm; }
+            body { display: block; min-height: 0; padding: 0; background: #fff; }
+            .receipt { width: 72mm; margin: 0 auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+            .actions { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <main class="receipt">
+        <header class="center">
+            <div class="store-name">MINI MARKET</div>
+            <p class="muted">Jl. Raya Belanja No. 88, Indonesia</p>
+        </header>
+        <div class="divider"></div>
+        <div class="muted">Tanggal: {{ receipt.tanggal }}</div>
+        <div class="muted">Kasir: {{ receipt.kasir }}</div>
+        <div class="muted">Pembayaran: {{ receipt.payment_method }}</div>
+        <div class="divider"></div>
+        <table>
+            <thead><tr><th>Produk</th><th class="right">Qty</th><th class="right">Subtotal</th></tr></thead>
+            <tbody>
+                {% for item in receipt.cart_items %}
+                <tr>
+                    <td>{{ item.nama_barang }}</td>
+                    <td class="right">{{ item.qty }}</td>
+                    <td class="right">Rp {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="divider"></div>
+        <div class="row total"><span>Total</span><span>Rp {{ "{:,.0f}".format(receipt.total).replace(',', '.') }}</span></div>
+        {% if receipt.payment_method == 'Tunai' %}
+        <div class="row"><span>Dibayar</span><span>Rp {{ "{:,.0f}".format(receipt.cash_paid).replace(',', '.') }}</span></div>
+        <div class="row"><span>Kembalian</span><span>Rp {{ "{:,.0f}".format(receipt.change).replace(',', '.') }}</span></div>
+        {% else %}
+        <div class="row"><span>Status</span><strong>LUNAS</strong></div>
+        {% endif %}
+        <div class="divider"></div>
+        <p class="center muted">Terima kasih telah berbelanja.</p>
+        <div class="actions">
+            <button type="button" onclick="window.print()">Cetak struk</button>
+            <a href="{{ url_for('index') }}">Selesai</a>
+        </div>
+    </main>
+</body>
+</html>

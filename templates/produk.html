@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}Produk & Stok · Mini Market POS{% endblock %}
+{% block header_title %}Manajemen Produk{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">INVENTARIS TOKO</span>
+        <h1>Produk & Stok</h1>
+        <p>Kelola katalog dan lakukan restock barang.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4 product-summary">
+    <div class="col-md-6">
+        <section class="card stat-card">
+            <span class="stat-icon blue"><i class="bi bi-box-seam"></i></span>
+            <div><small>Total produk</small><h2>{{ all_products|length }} produk</h2></div>
+        </section>
+    </div>
+    <div class="col-md-6">
+        <section class="card stat-card">
+            <span class="stat-icon orange"><i class="bi bi-exclamation-triangle"></i></span>
+            <div><small>Stok menipis atau habis</small><h2>{{ low_stock|length }} produk</h2></div>
+        </section>
+    </div>
+</div>
+
+<section class="card data-card mb-4">
+    <div class="card-header">
+        <div><h2>Tambah Produk</h2><p>Produk yang sudah terdaftar akan ditambahkan stoknya</p></div>
+        <span class="section-icon"><i class="bi bi-plus-square"></i></span>
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('add_product') }}" method="POST" class="row g-3 align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label" for="nama-barang">Nama produk</label>
+                <input class="form-control" id="nama-barang" type="text" name="nama_barang" placeholder="Contoh: beras 5 kg" required>
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label" for="kategori">Kategori</label>
+                <input class="form-control" id="kategori" type="text" name="kategori" placeholder="Sembako" required>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label" for="stok">Jumlah stok</label>
+                <input class="form-control" id="stok" type="number" name="stok" min="1" step="1" placeholder="10" required>
+            </div>
+            <div class="col-lg-3 col-md-5">
+                <label class="form-label" for="harga-jual">Harga jual (Rp)</label>
+                <input class="form-control" id="harga-jual" type="number" name="harga_jual" min="1" step="1" placeholder="15000" required>
+            </div>
+            <div class="col-lg-2 col-md-3">
+                <button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> Simpan</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="card data-card">
+    <div class="card-header">
+        <div><h2>Daftar Produk</h2><p>{{ products|length }} produk ditampilkan</p></div>
+        <span class="section-icon"><i class="bi bi-list-ul"></i></span>
+    </div>
+    <div class="card-body border-bottom">
+        <form action="{{ url_for('produk') }}" method="GET" class="row g-2 align-items-center">
+            <div class="col-sm-4 col-lg-3">
+                <select class="form-select" name="category" aria-label="Filter kategori" onchange="this.form.submit()">
+                    <option value="Semua">Semua kategori</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-sm-5 col-lg-4">
+                <input class="form-control" type="search" name="search" value="{{ search_query }}" placeholder="Cari nama produk...">
+            </div>
+            <div class="col-sm-3 col-lg-2">
+                <button class="btn btn-outline-primary w-100"><i class="bi bi-search"></i> Cari</button>
+            </div>
+        </form>
+    </div>
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>ID</th><th>Nama produk</th><th>Kategori</th><th>Stok</th><th>Harga</th><th>Status</th><th>Tambah stok</th></tr>
+            </thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td class="fw-semibold">{{ p.nama_barang }}</td>
+                    <td>{{ p.kategori }}</td>
+                    <td>{{ p.stok }}</td>
+                    <td>Rp {{ "{:,.0f}".format(p.harga_jual).replace(',', '.') }}</td>
+                    <td>
+                        {% if p.stok <= 0 %}<span class="badge-soft badge-empty">Habis</span>
+                        {% elif p.stok <= 5 %}<span class="badge-soft badge-low">Menipis</span>
+                        {% else %}<span class="badge-soft">Aman</span>{% endif %}
+                    </td>
+                    <td>
+                        <form action="{{ url_for('restock', id=p.id) }}" method="POST" class="d-flex gap-2">
+                            <input class="form-control form-control-sm" type="number" name="tambah_stok" min="1" value="5" aria-label="Jumlah restock {{ p.nama_barang }}" required style="width: 76px">
+                            <button class="btn btn-sm btn-outline-primary" aria-label="Tambah stok {{ p.nama_barang }}"><i class="bi bi-plus-lg"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state">Tidak ada produk yang cocok dengan pencarian.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · Mini Market POS{% endblock %}
+{% block header_title %}Dashboard Admin{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+    <section class="dashboard-hero">
+        <div class="dashboard-hero-copy">
+            <span class="dashboard-hero-eyebrow"><i class="bi bi-stars"></i> RINGKASAN TOKO</span>
+            <h1>Selamat datang, {{ session.get('username', 'Admin')|title }}!</h1>
+            <p>Pantau kondisi toko dan penjualan hari ini dari satu tempat.</p>
+            <div class="dashboard-hero-actions">
+                <a class="dashboard-hero-button" href="{{ url_for('kasir') }}"><i class="bi bi-cart-plus"></i> Buka kasir</a>
+                <span class="dashboard-date"><i class="bi bi-calendar3"></i> {{ today_label }}</span>
+            </div>
+        </div>
+        <div class="dashboard-hero-art" aria-hidden="true">
+            <span class="hero-orbit hero-orbit-one"></span>
+            <span class="hero-orbit hero-orbit-two"></span>
+            <i class="bi bi-shop-window"></i>
+        </div>
+    </section>
+
+    <div class="row g-3 dashboard-metrics">
+        <div class="col-sm-6 col-xxl-3">
+            <section class="card metric-card">
+                <span class="metric-icon metric-emerald"><i class="bi bi-wallet2"></i></span>
+                <div class="metric-copy">
+                    <span>Total pendapatan</span>
+                    <strong>Rp {{ "{:,.0f}".format(total_pendapatan).replace(',', '.') }}</strong>
+                    <small>Akumulasi seluruh transaksi</small>
+                </div>
+                <i class="bi bi-arrow-up-right metric-corner"></i>
+            </section>
+        </div>
+        <div class="col-sm-6 col-xxl-3">
+            <section class="card metric-card">
+                <span class="metric-icon metric-blue"><i class="bi bi-calendar2-check"></i></span>
+                <div class="metric-copy">
+                    <span>Pendapatan hari ini</span>
+                    <strong>Rp {{ "{:,.0f}".format(pendapatan_hari_ini).replace(',', '.') }}</strong>
+                    <small>Transaksi pada hari ini</small>
+                </div>
+                <i class="bi bi-graph-up-arrow metric-corner"></i>
+            </section>
+        </div>
+        <div class="col-sm-6 col-xxl-3">
+            <section class="card metric-card">
+                <span class="metric-icon metric-violet"><i class="bi bi-basket2"></i></span>
+                <div class="metric-copy">
+                    <span>Barang terjual hari ini</span>
+                    <strong>{{ barang_terjual_hari_ini }} item</strong>
+                    <small>Jumlah unit yang keluar</small>
+                </div>
+                <i class="bi bi-box-arrow-up-right metric-corner"></i>
+            </section>
+        </div>
+        <div class="col-sm-6 col-xxl-3">
+            <section class="card metric-card">
+                <span class="metric-icon metric-amber"><i class="bi bi-exclamation-triangle"></i></span>
+                <div class="metric-copy">
+                    <span>Perlu restock</span>
+                    <strong>{{ low_stock|length }} produk</strong>
+                    <small>Dari {{ all_products|length }} produk terdaftar</small>
+                </div>
+                <i class="bi bi-arrow-down-right metric-corner"></i>
+            </section>
+        </div>
+    </div>
+
+    <div class="row g-3 dashboard-panels">
+        <div class="col-xl-8">
+            <section class="card dashboard-panel h-100">
+                <div class="card-header dashboard-panel-header">
+                    <div>
+                        <span class="panel-kicker">ANALITIK</span>
+                        <h2>Tren pendapatan</h2>
+                        <p>Pergerakan penjualan harian selama 7 hari terakhir</p>
+                    </div>
+                    <span class="panel-icon panel-icon-blue"><i class="bi bi-graph-up"></i></span>
+                </div>
+                <div class="card-body"><div class="dashboard-chart"><canvas id="revenueChart"></canvas></div></div>
+            </section>
+        </div>
+        <div class="col-xl-4">
+            <section class="card dashboard-panel h-100">
+                <div class="card-header dashboard-panel-header">
+                    <div>
+                        <span class="panel-kicker">INVENTARIS</span>
+                        <h2>Stok menipis</h2>
+                        <p>Produk dengan stok 5 atau kurang</p>
+                    </div>
+                    <span class="panel-icon panel-icon-amber"><i class="bi bi-box-seam"></i></span>
+                </div>
+                <div class="card-body stock-panel-body">
+                    {% for item in low_stock[:6] %}
+                    <div class="stock-alert-item">
+                        <span class="stock-alert-icon {% if item.stok <= 0 %}stock-alert-empty{% endif %}">
+                            <i class="bi bi-{% if item.stok <= 0 %}x-circle{% else %}box{% endif %}"></i>
+                        </span>
+                        <span class="stock-alert-copy">
+                            <strong>{{ item.nama_barang }}</strong>
+                            <small>{{ item.kategori }}</small>
+                        </span>
+                        <span class="stock-alert-quantity {% if item.stok <= 0 %}text-danger{% endif %}">
+                            {% if item.stok <= 0 %}Habis{% else %}Sisa {{ item.stok }}{% endif %}
+                        </span>
+                    </div>
+                    {% else %}
+                    <div class="dashboard-empty">
+                        <span><i class="bi bi-check2-circle"></i></span>
+                        <strong>Stok aman</strong>
+                        <small>Belum ada produk yang perlu direstock.</small>
+                    </div>
+                    {% endfor %}
+                    <a class="stock-panel-link" href="{{ url_for('produk') }}">Lihat semua produk <i class="bi bi-arrow-right"></i></a>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <div class="dashboard-shortcuts">
+        <a class="dashboard-shortcut shortcut-products" href="{{ url_for('produk') }}">
+            <span><i class="bi bi-box-seam"></i></span>
+            <div><strong>Kelola produk</strong><small>Tambah barang atau perbarui stok</small></div>
+            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+        </a>
+        <a class="dashboard-shortcut shortcut-transactions" href="{{ url_for('transaksi') }}">
+            <span><i class="bi bi-receipt"></i></span>
+            <div><strong>Riwayat transaksi</strong><small>Periksa penjualan dan laporan</small></div>
+            <i class="bi bi-arrow-up-right shortcut-arrow"></i>
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const chartCanvas = document.getElementById('revenueChart');
+    new Chart(chartCanvas, {
+        type: 'line',
+        data: {
+            labels: {{ chart_labels|tojson }},
+            datasets: [{
+                label: 'Pendapatan',
+                data: {{ chart_values|tojson }},
+                borderColor: '#168768',
+                backgroundColor: 'rgba(22, 135, 104, .12)',
+                borderWidth: 3,
+                fill: true,
+                tension: .38,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#168768',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { intersect: false, mode: 'index' },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    displayColors: false,
+                    callbacks: {
+                        label: (context) => 'Rp ' + new Intl.NumberFormat('id-ID').format(context.parsed.y || 0)
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    border: { display: false },
+                    grid: { color: '#edf2f2' },
+                    ticks: {
+                        color: '#84939d',
+                        callback: (value) => 'Rp ' + new Intl.NumberFormat('id-ID', { notation: 'compact' }).format(value)
+                    }
+                },
+                x: { border: { display: false }, grid: { display: false }, ticks: { color: '#84939d' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

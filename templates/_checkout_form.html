@@ -1,0 +1,33 @@
+<form action="{{ url_for('checkout_cart') }}" method="POST" class="checkout-form">
+    {% if return_to %}
+    <input type="hidden" name="return_to" value="{{ return_to }}">
+    {% endif %}
+    <label class="form-label" for="payment-method">Metode pembayaran</label>
+    <select class="form-select" name="payment_method" id="payment-method" required>
+        <option value="Tunai">Tunai</option>
+        <option value="QRIS">QRIS</option>
+    </select>
+    <div class="total-panel">
+        <span>Total pembayaran</span>
+        <strong id="cart-total" data-total="{{ cart_total }}">Rp {{ "{:,.0f}".format(cart_total).replace(',', '.') }}</strong>
+    </div>
+    <div id="cash-field" class="cash-payment-field">
+        <label class="form-label" for="cash-paid">Uang diterima (Rp)</label>
+        <input class="form-control" type="number" name="cash_paid" id="cash-paid" min="{{ cart_total }}" step="1" inputmode="numeric" placeholder="Masukkan jumlah uang">
+        <div class="cash-presets" aria-label="Pilihan nominal pembayaran cepat">
+            <span class="cash-presets-label">Pilih nominal cepat</span>
+            <div class="cash-preset-buttons">
+                <button type="button" class="cash-preset" data-cash-preset="exact">Uang pas</button>
+                <button type="button" class="cash-preset" data-cash-preset="10000">Rp10.000</button>
+                <button type="button" class="cash-preset" data-cash-preset="20000">Rp20.000</button>
+                <button type="button" class="cash-preset" data-cash-preset="50000">Rp50.000</button>
+                <button type="button" class="cash-preset" data-cash-preset="100000">Rp100.000</button>
+            </div>
+        </div>
+        <div class="change-line"><span>Kembalian</span><strong id="change-amount">Rp 0</strong></div>
+    </div>
+    <button class="btn btn-primary w-100 checkout-button" type="submit">
+        <i class="bi bi-check2-circle"></i> Selesaikan Transaksi
+    </button>
+    <small class="checkout-hint"><i class="bi bi-shield-check"></i> Stok berkurang setelah pembayaran berhasil.</small>
+</form>

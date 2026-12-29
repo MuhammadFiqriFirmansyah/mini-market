@@ -1,0 +1,19 @@
+<div class="cart-items{% if cart_page %} cart-page-items{% endif %}">
+    {% for item in cart %}
+    <div class="cart-row">
+        <div class="cart-item-copy">
+            <div class="cart-row-name">{{ item.nama_barang }}</div>
+            <div class="cart-row-detail">{{ item.qty }} × Rp {{ "{:,.0f}".format(item.harga_jual).replace(',', '.') }}</div>
+        </div>
+        <div class="cart-item-total">
+            <strong>Rp {{ "{:,.0f}".format(item.subtotal).replace(',', '.') }}</strong>
+            {% if cart_page %}
+            {% set remove_url = url_for('remove_from_cart', index=loop.index0, return_to='keranjang') %}
+            {% else %}
+            {% set remove_url = url_for('remove_from_cart', index=loop.index0) %}
+            {% endif %}
+            <a class="cart-remove" href="{{ remove_url }}" aria-label="Hapus {{ item.nama_barang }}" title="Hapus barang"><i class="bi bi-trash3"></i></a>
+        </div>
+    </div>
+    {% endfor %}
+</div>

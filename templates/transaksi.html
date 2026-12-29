@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Riwayat Transaksi · Mini Market POS{% endblock %}
+{% block header_title %}Riwayat Transaksi{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">LAPORAN PENJUALAN</span>
+        <h1>Riwayat Transaksi</h1>
+        <p>Periksa transaksi toko dan unduh salinan laporan.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('export_report') }}">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Unduh Excel
+    </a>
+</div>
+
+<section class="card data-card">
+    <div class="card-header">
+        <div><h2>Daftar Penjualan</h2><p>{{ transactions|length }} item transaksi tercatat</p></div>
+        <span class="section-icon"><i class="bi bi-receipt"></i></span>
+    </div>
+    <div class="table-wrap">
+        <table class="table table-hover">
+            <thead>
+                <tr><th>No.</th><th>Waktu</th><th>Produk</th><th>Qty</th><th>Total</th><th>Kembalian</th><th>Aksi</th></tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>#{{ t.id }}</td>
+                    <td>{{ t.tanggal }}</td>
+                    <td class="fw-semibold">{{ t.nama_barang }}</td>
+                    <td>{{ t.qty }}</td>
+                    <td>Rp {{ "{:,.0f}".format(t.total_harga).replace(',', '.') }}</td>
+                    <td>Rp {{ "{:,.0f}".format(t.kembalian).replace(',', '.') }}</td>
+                    <td>
+                        <form action="{{ url_for('delete_transaction', id=t.id) }}" method="POST" onsubmit="return confirm('Batalkan item transaksi ini dan kembalikan stok?');">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> Batalkan</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7"><div class="empty-state">Belum ada transaksi.</div></td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

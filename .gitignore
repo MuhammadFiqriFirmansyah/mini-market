@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+Laporan_Keuangan_Supermarket_Mini.xlsx
+.env
+.env.*
+!.env.example
+.vscode/
+Thumbs.db
+Desktop.ini

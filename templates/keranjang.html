@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Keranjang · Mini Market POS{% endblock %}
+{% block header_title %}Keranjang{% endblock %}
+{% block content %}
+<div class="cart-page">
+    <a class="cart-back-link" href="{{ url_for('kasir') }}"><i class="bi bi-arrow-left"></i> Lanjut belanja</a>
+    <div class="cart-page-heading">
+        <div>
+            <span class="eyebrow">RINGKASAN BELANJA</span>
+            <h1>Keranjang</h1>
+            <p>{{ cart_count }} barang dalam {{ cart|length }} jenis produk</p>
+        </div>
+        <span class="section-icon"><i class="bi bi-basket2"></i></span>
+    </div>
+
+    {% if cart %}
+    <section class="card cart-page-card">
+        <div class="card-body">
+            {% set cart_page = true %}
+            {% include '_cart_items.html' %}
+            {% set return_to = 'keranjang' %}
+            {% include '_checkout_form.html' %}
+        </div>
+    </section>
+    {% else %}
+    <section class="card cart-page-card">
+        <div class="card-body">
+            <div class="empty-state cart-page-empty">
+                <i class="bi bi-basket"></i>
+                <strong>Keranjang masih kosong</strong>
+                <span>Pilih produk dulu, nanti barangnya muncul di sini.</span>
+                <a class="btn btn-primary" href="{{ url_for('kasir') }}"><i class="bi bi-shop"></i> Pilih produk</a>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
